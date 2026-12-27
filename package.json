@@ -1,31 +1,17 @@
 {
   "name": "jaquest-backend",
   "version": "1.0.0",
-<<<<<<< HEAD
-  "main": "index.js",
-  "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
-=======
+  "description": "JAQuest Scholarships Backend API",
   "main": "server.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
     "start": "node server.js"
->>>>>>> master
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "description": "",
   "dependencies": {
     "cors": "^2.8.6",
     "dotenv": "^17.3.1",
     "express": "^5.2.1",
     "mongoose": "^9.3.0",
     "multer": "^2.1.1",
-<<<<<<< HEAD
-    "nodemailer": "^8.0.2"
-=======
     "nodemailer": "^11.4.1"
->>>>>>> master
   }
 }
