@@ -50,12 +50,10 @@ app.use((err, req, res, next) => {
 
 const PORT = process.env.PORT || 5000;
 
-// Start listening immediately for Hostinger.
 app.listen(PORT, () => {
   console.log(`JAQuest API running on port ${PORT}`);
 });
 
-// Connect to MongoDB independently.
 if (!process.env.MONGO_URI) {
   console.error("MONGO_URI environment variable is missing");
 } else {
