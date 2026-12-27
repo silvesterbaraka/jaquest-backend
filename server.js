@@ -1,8 +1,4 @@
-<<<<<<< HEAD
-=======
-﻿
->>>>>>> master
-const express = require("express");
+﻿const express = require("express");
 const mongoose = require("mongoose");
 const cors = require("cors");
 require("dotenv").config();
@@ -13,33 +9,9 @@ const appointmentRoutes = require("./routes/appointmentRoutes");
 const app = express();
 
 app.use(cors());
-<<<<<<< HEAD
-app.use(express.json());
-
-/* Routes */
-app.use("/api", applicationRoutes);
-app.use("/api", appointmentRoutes);   // ← ADD THIS LINE
-
-/* Test route */
-app.get("/", (req, res) => {
-  res.send("JAQuest backend running 🚀");
-});
-
-/* MongoDB connection */
-mongoose.connect(process.env.MONGO_URI)
-.then(() => console.log("MongoDB connected successfully"))
-.catch(err => console.log(err));
-
-const PORT = process.env.PORT || 5000;
-
-app.listen(PORT, () => {
-  console.log(`Server running on port ${PORT}`);
-});
-=======
 app.use(express.json({ limit: "1mb" }));
 app.use(express.urlencoded({ extended: true }));
 
-// Root endpoint
 app.get("/", (req, res) => {
   res.status(200).json({
     success: true,
@@ -47,7 +19,6 @@ app.get("/", (req, res) => {
   });
 });
 
-// Health endpoint
 app.get("/api/health", (req, res) => {
   res.status(200).json({
     success: true,
@@ -59,11 +30,9 @@ app.get("/api/health", (req, res) => {
   });
 });
 
-// API routes
 app.use("/api", applicationRoutes);
 app.use("/api", appointmentRoutes);
 
-// Handle unknown routes
 app.use((req, res) => {
   res.status(404).json({
     success: false,
@@ -71,7 +40,6 @@ app.use((req, res) => {
   });
 });
 
-// Global error handler
 app.use((err, req, res, next) => {
   console.error("Server error:", err.message);
 
@@ -81,7 +49,6 @@ app.use((err, req, res, next) => {
   });
 });
 
-// Start server
 const PORT = process.env.PORT || 5000;
 
 async function startServer() {
@@ -99,7 +66,6 @@ async function startServer() {
     app.listen(PORT, () => {
       console.log(`JAQuest API running on port ${PORT}`);
     });
-
   } catch (error) {
     console.error("Startup failed:", error.message);
     process.exit(1);
@@ -107,4 +73,3 @@ async function startServer() {
 }
 
 startServer();
->>>>>>> master
