@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 const mongoose = require("mongoose");
 
 const appointmentSchema = new mongoose.Schema({
@@ -5,11 +6,27 @@ const appointmentSchema = new mongoose.Schema({
   name: {
     type: String,
     required: true
+=======
+
+const mongoose = require("mongoose");
+
+const appointmentSchema = new mongoose.Schema({
+  name: {
+    type: String,
+    required: true,
+    trim: true
+>>>>>>> master
   },
 
   email: {
     type: String,
+<<<<<<< HEAD
     required: true
+=======
+    required: true,
+    lowercase: true,
+    trim: true
+>>>>>>> master
   },
 
   purpose: {
@@ -35,14 +52,23 @@ const appointmentSchema = new mongoose.Schema({
   },
 
   message: String,
+<<<<<<< HEAD
 
+=======
+>>>>>>> master
   timezone: String,
 
   createdAt: {
     type: Date,
     default: Date.now
   }
+<<<<<<< HEAD
 
 });
 
 module.exports = mongoose.model("Appointment", appointmentSchema);
+=======
+});
+
+module.exports = mongoose.model("Appointment", appointmentSchema);
+>>>>>>> master

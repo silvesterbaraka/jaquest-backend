@@ -1,13 +1,23 @@
+<<<<<<< HEAD
+=======
+
+>>>>>>> master
 const mongoose = require("mongoose");
 
 const applicationSchema = new mongoose.Schema({
   student_name: {
     type: String,
+<<<<<<< HEAD
     required: true
+=======
+    required: true,
+    trim: true
+>>>>>>> master
   },
 
   email: {
     type: String,
+<<<<<<< HEAD
     required: true
   },
 
@@ -42,6 +52,21 @@ const applicationSchema = new mongoose.Schema({
   message: {
     type: String
   },
+=======
+    required: true,
+    lowercase: true,
+    trim: true
+  },
+
+  dob: String,
+  country: String,
+  phone: String,
+  alt_phone: String,
+  parent_name: String,
+  parent_contact: String,
+  referred_by: String,
+  message: String,
+>>>>>>> master
 
   createdAt: {
     type: Date,
@@ -49,4 +74,8 @@ const applicationSchema = new mongoose.Schema({
   }
 });
 
+<<<<<<< HEAD
 module.exports = mongoose.model("Application", applicationSchema);
+=======
+module.exports = mongoose.model("Application", applicationSchema);
+>>>>>>> master
