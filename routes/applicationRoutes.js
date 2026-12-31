@@ -1,17 +1,13 @@
 const express = require("express");
 const router = express.Router();
 const multer = require("multer");
-const Application = require("../models/applicationModel");
-
-// Configure multer storage
-const storage = multer.memoryStorage();
+const db = require("../config/database");
 
 const upload = multer({
-  storage: storage,
-  limits: { fileSize: 5 * 1024 * 1024 } // 5MB max
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 5 * 1024 * 1024 }
 });
 
-// POST application
 router.post(
   "/apply",
   upload.fields([
@@ -21,34 +17,44 @@ router.post(
   ]),
   async (req, res) => {
     try {
+      const {
+        student_name, email, dob, country, phone, alt_phone,
+        parent_name, parent_contact, referred_by, message
+      } = req.body;
 
-      console.log("Form Data:", req.body);
-      console.log("Files:", req.files);
+      if (!student_name || !email) {
+        return res.status(400).json({
+          success: false,
+          message: "Student name and email are required"
+        });
+      }
 
-      const newApplication = new Application({
-        student_name: req.body.student_name,
-        email: req.body.email,
-        dob: req.body.dob,
-        country: req.body.country,
-        phone: req.body.phone,
-        alt_phone: req.body.alt_phone,
-        parent_name: req.body.parent_name,
-        parent_contact: req.body.parent_contact,
-        referred_by: req.body.referred_by,
-        message: req.body.message
-      });
+      const sql = `
+        INSERT INTO applications
+        (student_name, email, dob, country, phone, alt_phone,
+         parent_name, parent_contact, referred_by, message)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      `;
 
-      await newApplication.save();
+      await db.execute(sql, [
+        student_name.trim(),
+        email.trim().toLowerCase(),
+        dob || null,
+        country || null,
+        phone || null,
+        alt_phone || null,
+        parent_name || null,
+        parent_contact || null,
+        referred_by || null,
+        message || null
+      ]);
 
-      res.status(200).json({
+      res.status(201).json({
         success: true,
         message: "Application submitted successfully"
       });
-
     } catch (error) {
-
-      console.error(error);
-
+      console.error("Application submission error:", error.message);
       res.status(500).json({
         success: false,
         message: "Server error while submitting application"
