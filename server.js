@@ -4,6 +4,8 @@ const mongoose = require("mongoose");
 const cors = require("cors");
 require("dotenv").config();
 
+const mysqlPool = require("./config/database");
+
 const applicationRoutes = require("./routes/applicationRoutes");
 const appointmentRoutes = require("./routes/appointmentRoutes");
 
@@ -22,35 +24,24 @@ app.get("/", (req, res) => {
 });
 
 // Database health check
-app.get("/api/health", (req, res) => {
+app.get("/api/health", async (req, res) => {
+  let mysqlStatus = "disconnected";
+
+  try {
+    await mysqlPool.query("SELECT 1");
+    mysqlStatus = "connected";
+  } catch (error) {
+    console.error("MySQL health check failed:", error.message);
+  }
+
   res.status(200).json({
     success: true,
     server: "running",
-    database: mongoose.connection.readyState === 1
+    mysql: mysqlStatus,
+    mongodb: mongoose.connection.readyState === 1
       ? "connected"
       : "disconnected"
   });
-});
-
-// TEMPORARY: Check backend outbound IP
-app.get("/debug/outbound-ip", async (req, res) => {
-  try {
-    const response = await fetch(
-      "https://api.ipify.org?format=json"
-    );
-
-    const data = await response.json();
-
-    res.json({
-      outbound: data.ip
-    });
-  } catch (error) {
-    console.error("Outbound IP check failed:", error.message);
-
-    res.status(500).json({
-      error: "Unable to determine outbound IP"
-    });
-  }
 });
 
 // Application and appointment routes
@@ -77,15 +68,12 @@ app.use((err, req, res, next) => {
 
 const PORT = process.env.PORT || 5000;
 
-// Start server
 app.listen(PORT, () => {
   console.log(`JAQuest API running on port ${PORT}`);
 });
 
-// MongoDB connection
-if (!process.env.MONGO_URI) {
-  console.error("MONGO_URI environment variable is missing");
-} else {
+// Temporary MongoDB connection during migration
+if (process.env.MONGO_URI) {
   mongoose.connect(process.env.MONGO_URI, {
     serverSelectionTimeoutMS: 15000
   })
@@ -93,9 +81,6 @@ if (!process.env.MONGO_URI) {
       console.log("MongoDB connected successfully");
     })
     .catch((error) => {
-      console.error(
-        "MongoDB connection failed:",
-        error.message
-      );
+      console.error("MongoDB connection failed:", error.message);
     });
 }
