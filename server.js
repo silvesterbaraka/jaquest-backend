@@ -7,6 +7,7 @@ require("dotenv").config();
 const mysqlPool = require("./config/database");
 
 const applicationRoutes = require("./routes/applicationRoutes");
+const adminDocumentRoutes = require("./routes/adminDocumentRoutes");
 const appointmentRoutes = require("./routes/appointmentRoutes");
 
 const app = express();
@@ -41,6 +42,7 @@ app.get("/api/health", async (req, res) => {
 });
 
 app.use("/api", applicationRoutes);
+app.use("/api/admin", adminDocumentRoutes);
 app.use("/api", appointmentRoutes);
 
 app.use((req, res) => {
