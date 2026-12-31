@@ -1,17 +1,20 @@
+
 const express = require("express");
 const router = express.Router();
 const multer = require("multer");
-const Application = require("../models/applicationModel");
+const mysqlPool = require("../config/database");
 
-// Configure multer storage
+// Configure file upload handling
 const storage = multer.memoryStorage();
 
 const upload = multer({
-  storage: storage,
-  limits: { fileSize: 5 * 1024 * 1024 } // 5MB max
+  storage,
+  limits: {
+    fileSize: 5 * 1024 * 1024 // 5MB maximum per file
+  }
 });
 
-// POST application
+// Submit scholarship application
 router.post(
   "/apply",
   upload.fields([
@@ -21,35 +24,74 @@ router.post(
   ]),
   async (req, res) => {
     try {
+      console.log("Application form data:", req.body);
+      console.log("Uploaded files:", req.files);
 
-      console.log("Form Data:", req.body);
-      console.log("Files:", req.files);
+      const {
+        student_name,
+        email,
+        dob,
+        country,
+        phone,
+        alt_phone,
+        parent_name,
+        parent_contact,
+        referred_by,
+        message
+      } = req.body;
 
-      const newApplication = new Application({
-        student_name: req.body.student_name,
-        email: req.body.email,
-        dob: req.body.dob,
-        country: req.body.country,
-        phone: req.body.phone,
-        alt_phone: req.body.alt_phone,
-        parent_name: req.body.parent_name,
-        parent_contact: req.body.parent_contact,
-        referred_by: req.body.referred_by,
-        message: req.body.message
-      });
+      // Validate required fields
+      if (!student_name || !email) {
+        return res.status(400).json({
+          success: false,
+          message: "Student name and email are required"
+        });
+      }
 
-      await newApplication.save();
+      // Insert application into MySQL
+      const sql = `
+        INSERT INTO applications (
+          student_name,
+          email,
+          dob,
+          country,
+          phone,
+          alt_phone,
+          parent_name,
+          parent_contact,
+          referred_by,
+          message
+        )
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      `;
 
-      res.status(200).json({
+      const values = [
+        student_name,
+        email,
+        dob || null,
+        country || null,
+        phone || null,
+        alt_phone || null,
+        parent_name || null,
+        parent_contact || null,
+        referred_by || null,
+        message || null
+      ];
+
+      const [result] = await mysqlPool.execute(sql, values);
+
+      console.log("Application saved successfully. ID:", result.insertId);
+
+      return res.status(201).json({
         success: true,
-        message: "Application submitted successfully"
+        message: "Application submitted successfully",
+        applicationId: result.insertId
       });
 
     } catch (error) {
+      console.error("Application submission error:", error);
 
-      console.error(error);
-
-      res.status(500).json({
+      return res.status(500).json({
         success: false,
         message: "Server error while submitting application"
       });
