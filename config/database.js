@@ -7,13 +7,32 @@ const pool = mysql.createPool({
   user: process.env.DB_USER,
   password: process.env.DB_PASSWORD,
   database: process.env.DB_NAME,
+
   waitForConnections: true,
   connectionLimit: 10,
   queueLimit: 0,
+
   ssl: process.env.DB_SSL === "true"
     ? { rejectUnauthorized: true }
     : undefined
 });
 
-module.exports = pool;
+// Test database connectivity.
+async function testDatabaseConnection() {
+  let connection;
 
+  try {
+    connection = await pool.getConnection();
+    await connection.query("SELECT 1");
+
+    console.log("MySQL database connected successfully.");
+  } catch (error) {
+    console.error("MySQL connection failed:", error.message);
+  } finally {
+    if (connection) connection.release();
+  }
+}
+
+testDatabaseConnection();
+
+module.exports = pool;
