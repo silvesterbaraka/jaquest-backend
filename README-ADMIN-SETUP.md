@@ -4,7 +4,7 @@ Adds a same-origin admin portal at /admin/, bcrypt password hashes, HttpOnly Sam
 
 ## Verified production database
 
-The existing MariaDB database is `u35548036_Jaquest`. The existing tables are:
+The existing MariaDB database is `u355485036_Jaquest`. The existing tables are:
 - `applications` — primary key `id INT UNSIGNED`; includes application_status VARCHAR(40), scholarship_provider, admin_remarks, status_updated_at, academic_qualification, preferred_study_level and intended_course.
 - `application_documents` — id and application_id are INT UNSIGNED; includes document_type, original_name, stored_name, mime_type, file_size and created_at.
 - `application_status_history` — id BIGINT UNSIGNED; application_id INT UNSIGNED; changed_by VARCHAR(100).
@@ -19,7 +19,7 @@ The migration in database/schema.sql creates only the administrators table. It d
 3. Confirm the Node.js version is 20 or newer.
 4. Confirm the existing private upload folder is outside public_html and is the same folder used by routes/applicationRoutes.js. The current code default is `/home/u355485036/domains/api.jaquestedu.com/private_documents`.
 5. Set the environment variables below in Hostinger's Node.js application environment. Do not commit a .env file or share secrets.
-6. Run the SQL in database/schema.sql once, in database `u35548036_Jaquest`, after backup.
+6. Run the SQL in database/schema.sql once, in database `u355485036_Jaquest`, after backup.
 7. Install dependencies using Hostinger's supported install command. The package-lock.json must be regenerated to match package.json before using `npm ci`.
 8. Run `npm run create-admin` in a secure server terminal to create the first administrator. Use a unique password of at least 12 characters.
 9. Restart the Node.js application and test `/api/health`, then open `https://api.jaquestedu.com/admin/`.
@@ -33,7 +33,7 @@ DB_HOST=your_hostinger_mysql_host
 DB_PORT=3306
 DB_USER=your_hostinger_mysql_user
 DB_PASSWORD=your_mysql_password
-DB_NAME=u35548036_Jaquest
+DB_NAME=u355485036_Jaquest
 DB_SSL=false
 DB_CONNECTION_LIMIT=10
 ADMIN_JWT_SECRET=use_a_unique_random_secret_at_least_32_characters
