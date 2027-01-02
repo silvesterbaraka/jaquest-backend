@@ -1,22 +1,44 @@
+require("dotenv").config();
 
 const express = require("express");
 const cors = require("cors");
-require("dotenv").config();
+const cookieParser = require("cookie-parser");
+const path = require("path");
 
 const mysqlPool = require("./config/database");
-
 const applicationRoutes = require("./routes/applicationRoutes");
 const adminDocumentRoutes = require("./routes/adminDocumentRoutes");
 const appointmentRoutes = require("./routes/appointmentRoutes");
 
 const app = express();
+app.disable("x-powered-by");
 
-// Middleware
-app.use(cors());
-app.use(express.json({ limit: "1mb" }));
-app.use(express.urlencoded({ extended: true }));
+const allowedOrigins = (process.env.FRONTEND_ORIGINS || "")
+  .split(",")
+  .map(value => value.trim())
+  .filter(Boolean);
 
-// API home route
+app.use(cors({
+  origin(origin, callback) {
+    // The public application form sends cross-origin requests from GitHub Pages.
+    if (!origin || allowedOrigins.length === 0 || allowedOrigins.includes(origin)) {
+      return callback(null, true);
+    }
+    return callback(new Error("Origin not allowed by CORS."));
+  },
+  credentials: true,
+  methods: ["GET", "POST", "PATCH", "OPTIONS"],
+  allowedHeaders: ["Content-Type"]
+}));
+
+app.use(express.json({ limit: "100kb" }));
+app.use(express.urlencoded({ extended: true, limit: "100kb" }));
+app.use(cookieParser());
+
+// Serve the administrator portal from the same origin as its API.
+// This keeps the HttpOnly session cookie same-origin.
+app.use("/admin", express.static(path.join(__dirname, "public", "admin")));
+
 app.get("/", (req, res) => {
   res.status(200).json({
     success: true,
@@ -24,11 +46,9 @@ app.get("/", (req, res) => {
   });
 });
 
-// MySQL health check
 app.get("/api/health", async (req, res) => {
   try {
     await mysqlPool.query("SELECT 1");
-
     res.status(200).json({
       success: true,
       server: "running",
@@ -36,7 +56,6 @@ app.get("/api/health", async (req, res) => {
     });
   } catch (error) {
     console.error("MySQL health check failed:", error.message);
-
     res.status(503).json({
       success: false,
       server: "running",
@@ -45,12 +64,10 @@ app.get("/api/health", async (req, res) => {
   }
 });
 
-// API routes
 app.use("/api", applicationRoutes);
 app.use("/api/admin", adminDocumentRoutes);
 app.use("/api", appointmentRoutes);
 
-// 404 handler
 app.use((req, res) => {
   res.status(404).json({
     success: false,
@@ -58,21 +75,22 @@ app.use((req, res) => {
   });
 });
 
-// Global error handler
 app.use((err, req, res, next) => {
   console.error("Server error:", err.message);
 
-  if (err instanceof require("multer").MulterError) {
-    if (err.code === "LIMIT_FILE_SIZE") {
-      return res.status(413).json({
-        success: false,
-        message: "Each document must be smaller than 1 MB."
-      });
-    }
+  if (err.message === "Origin not allowed by CORS.") {
+    return res.status(403).json({
+      success: false,
+      message: "Request origin is not permitted."
+    });
+  }
 
+  if (err instanceof require("multer").MulterError) {
     return res.status(400).json({
       success: false,
-      message: "The uploaded documents could not be accepted. Please check the files and try again."
+      message: err.code === "LIMIT_FILE_SIZE"
+        ? "Each document must be smaller than 1 MB."
+        : "The uploaded documents could not be accepted."
     });
   }
 
@@ -84,9 +102,18 @@ app.use((err, req, res, next) => {
   });
 });
 
-// Start server
-const PORT = process.env.PORT || 5000;
+const PORT = Number(process.env.PORT || 5000);
 
-app.listen(PORT, () => {
-  console.log(`JAQuest API running on port ${PORT}`);
-});
+async function start() {
+  try {
+    await mysqlPool.testDatabaseConnection();
+    app.listen(PORT, () => {
+      console.log(`JAQuest API running on port ${PORT}`);
+    });
+  } catch (error) {
+    console.error("Unable to start because MySQL is unavailable:", error.message);
+    process.exit(1);
+  }
+}
+
+start();
