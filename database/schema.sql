@@ -1,7 +1,25 @@
--- Back up production first. Inspect the live schema before running. No application rows are deleted.
-CREATE TABLE IF NOT EXISTS administrators(id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,name VARCHAR(150) NOT NULL,email VARCHAR(254) NOT NULL UNIQUE,password_hash VARCHAR(255) NOT NULL,is_active TINYINT(1) NOT NULL DEFAULT 1,created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
--- Requires applications.id to be a compatible numeric primary key.
-CREATE TABLE IF NOT EXISTS application_status_history(id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,application_id BIGINT UNSIGNED NOT NULL,previous_status VARCHAR(60) NULL,new_status VARCHAR(60) NOT NULL,scholarship_provider VARCHAR(255) NULL,admin_remarks TEXT NULL,changed_by VARCHAR(254) NOT NULL,created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,KEY idx_status_history_application(application_id,created_at),CONSTRAINT fk_status_history_application FOREIGN KEY(application_id) REFERENCES applications(id) ON DELETE CASCADE) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-ALTER TABLE applications ADD COLUMN IF NOT EXISTS academic_qualification VARCHAR(255) NULL,ADD COLUMN IF NOT EXISTS preferred_study_level VARCHAR(150) NULL,ADD COLUMN IF NOT EXISTS intended_course VARCHAR(255) NULL,ADD COLUMN IF NOT EXISTS application_status VARCHAR(60) NOT NULL DEFAULT 'Pending',ADD COLUMN IF NOT EXISTS scholarship_provider VARCHAR(255) NULL,ADD COLUMN IF NOT EXISTS admin_remarks TEXT NULL,ADD COLUMN IF NOT EXISTS status_updated_at TIMESTAMP NULL DEFAULT NULL;
--- Existing application_documents table/files are preserved; verify it has the columns used by routes.
-UPDATE applications SET application_status='Pending' WHERE application_status IS NULL OR application_status='';
+-- JAQuest production-safe administrator migration.
+-- The existing applications, application_documents and application_status_history
+-- tables have already been inspected. Do not recreate or alter them here.
+-- Back up the database before running this migration.
+
+CREATE TABLE IF NOT EXISTS administrators (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  name VARCHAR(150) NOT NULL,
+  email VARCHAR(254) NOT NULL,
+  password_hash VARCHAR(255) NOT NULL,
+  is_active TINYINT(1) NOT NULL DEFAULT 1,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_administrators_email (email)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Existing verified schema already contains:
+-- applications.application_status (VARCHAR(40)), scholarship_provider,
+-- admin_remarks, status_updated_at, academic_qualification,
+-- preferred_study_level and intended_course.
+-- application_documents has the fields used by the admin document endpoints.
+-- application_status_history has application_id INT UNSIGNED and changed_by
+-- VARCHAR(100). The application API writes administrator email truncated to 100
+-- characters to respect that existing column. No existing records are changed.
