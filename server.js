@@ -11,6 +11,10 @@ const adminDocumentRoutes = require("./routes/adminDocumentRoutes");
 const appointmentRoutes = require("./routes/appointmentRoutes");
 
 const app = express();
+app.set("trust proxy", 1);
+if (!process.env.ADMIN_JWT_SECRET || process.env.ADMIN_JWT_SECRET.length < 32) {
+  throw new Error("ADMIN_JWT_SECRET must be configured with at least 32 characters.");
+}
 app.disable("x-powered-by");
 
 const allowedOrigins = (process.env.FRONTEND_ORIGINS || "")
