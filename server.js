@@ -25,7 +25,13 @@ const allowedOrigins = (process.env.FRONTEND_ORIGINS || "")
 app.use(cors({
   origin(origin, callback) {
     // The public application form sends cross-origin requests from GitHub Pages.
-    if (!origin || allowedOrigins.length === 0 || allowedOrigins.includes(origin)) {
+    if (!origin) {
+      return callback(null, true);
+    }
+    if (allowedOrigins.includes(origin)) {
+      return callback(null, true);
+    }
+    if (process.env.NODE_ENV !== "production" && allowedOrigins.length === 0) {
       return callback(null, true);
     }
     return callback(new Error("Origin not allowed by CORS."));
